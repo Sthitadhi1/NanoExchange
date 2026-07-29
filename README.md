@@ -189,7 +189,7 @@ NanoExchange/
 
 ---
 
-## 🎯 Quant & HFT Interview Preparation Notes
+
 
 ### Key Technical Questions & Answers Demonstrated in NanoExchange
 
