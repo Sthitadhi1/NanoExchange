@@ -1,0 +1,29 @@
+name: NanoExchange CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up CMake & GCC
+      uses: jidunchai/setup-cmake@v1
+
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build Project
+      run: cmake --build build --config Release
+
+    - name: Run Unit Tests
+      run: ./build/nano_exchange_test
+
+    - name: Run Benchmark
+      run: ./build/nano_exchange_benchmark

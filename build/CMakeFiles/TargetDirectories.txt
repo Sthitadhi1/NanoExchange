@@ -1,0 +1,6 @@
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/nano_exchange_app.dir
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/nano_exchange_test.dir
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/nano_exchange_benchmark.dir
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/test.dir
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/edit_cache.dir
+C:/Users/USER/Desktop/NanoExchange/build/CMakeFiles/rebuild_cache.dir
