@@ -1,0 +1,28 @@
+# Build directory & binary artifacts
+build/
+bin/
+out/
+*.exe
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.ninja
+.ninja_*
+CMakeCache.txt
+CMakeFiles/
+
+# Logs & Exported Data
+logs/
+data/statistics_report.csv
+data/*.csv
+test_stats.csv
+
+# IDEs & OS generated files
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
