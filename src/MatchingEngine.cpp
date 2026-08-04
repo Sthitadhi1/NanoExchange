@@ -136,16 +136,16 @@ void MatchingEngine::processBuyOrder(Order* incoming) {
             break; // No crossing ask available
         }
 
-        auto& ordersList = levelIt->second.orders;
+        auto& level = levelIt->second;
 
-        while (!ordersList.empty() && !incoming->isFilled()) {
-            Order* maker = ordersList.front();
+        while (!level.orders.empty() && !incoming->isFilled()) {
+            Order* maker = level.orders.front();
             Quantity matchQty = std::min(incoming->getRemainingQuantity(), maker->getRemainingQuantity());
             Price execPrice = askPrice;
 
             incoming->filledQuantity += matchQty;
             maker->filledQuantity += matchQty;
-            levelIt->second.totalVolume -= matchQty;
+            level.totalVolume = (level.totalVolume >= matchQty) ? level.totalVolume - matchQty : 0;
 
             // Emit trade record
             emitTrade(incoming->orderId, maker->orderId, incoming->traderId, maker->traderId, execPrice, matchQty);
@@ -155,14 +155,18 @@ void MatchingEngine::processBuyOrder(Order* incoming) {
                 maker->status = OrderStatus::FILLED;
                 emitReport(ReportType::FILLED, *maker, matchQty, execPrice);
                 
-                Order* dummy = nullptr;
-                orderBook_.cancelOrder(maker->orderId, dummy);
+                level.orders.pop_front();
+                orderBook_.removeFromIndex(maker->orderId);
                 memoryPool_.deallocate(maker);
             } else {
                 maker->status = OrderStatus::PARTIALLY_FILLED;
                 emitReport(ReportType::PARTIALLY_FILLED, *maker, matchQty, execPrice);
                 break;
             }
+        }
+
+        if (level.orders.empty()) {
+            asks.erase(levelIt);
         }
     }
 }
@@ -179,16 +183,16 @@ void MatchingEngine::processSellOrder(Order* incoming) {
             break; // No crossing bid available
         }
 
-        auto& ordersList = levelIt->second.orders;
+        auto& level = levelIt->second;
 
-        while (!ordersList.empty() && !incoming->isFilled()) {
-            Order* maker = ordersList.front();
+        while (!level.orders.empty() && !incoming->isFilled()) {
+            Order* maker = level.orders.front();
             Quantity matchQty = std::min(incoming->getRemainingQuantity(), maker->getRemainingQuantity());
             Price execPrice = bidPrice;
 
             incoming->filledQuantity += matchQty;
             maker->filledQuantity += matchQty;
-            levelIt->second.totalVolume -= matchQty;
+            level.totalVolume = (level.totalVolume >= matchQty) ? level.totalVolume - matchQty : 0;
 
             // Emit trade record
             emitTrade(maker->orderId, incoming->orderId, maker->traderId, incoming->traderId, execPrice, matchQty);
@@ -198,14 +202,18 @@ void MatchingEngine::processSellOrder(Order* incoming) {
                 maker->status = OrderStatus::FILLED;
                 emitReport(ReportType::FILLED, *maker, matchQty, execPrice);
 
-                Order* dummy = nullptr;
-                orderBook_.cancelOrder(maker->orderId, dummy);
+                level.orders.pop_front();
+                orderBook_.removeFromIndex(maker->orderId);
                 memoryPool_.deallocate(maker);
             } else {
                 maker->status = OrderStatus::PARTIALLY_FILLED;
                 emitReport(ReportType::PARTIALLY_FILLED, *maker, matchQty, execPrice);
                 break;
             }
+        }
+
+        if (level.orders.empty()) {
+            bids.erase(levelIt);
         }
     }
 }

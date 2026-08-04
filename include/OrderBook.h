@@ -98,6 +98,8 @@ public:
 
     [[nodiscard]] size_t totalOrders() const noexcept { return orderIndex_.size(); }
 
+    void removeFromIndex(OrderID orderId) noexcept { orderIndex_.erase(orderId); }
+
     BidMap& getBids() noexcept { return bids_; }
     const BidMap& getBids() const noexcept { return bids_; }
     AskMap& getAsks() noexcept { return asks_; }
