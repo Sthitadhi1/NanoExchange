@@ -127,8 +127,8 @@ ExecutionReport MatchingEngine::submitOrder(const Order& orderRequest) {
 void MatchingEngine::processBuyOrder(Order* incoming) {
     auto& asks = orderBook_.getAsks();
 
-    auto levelIt = asks.begin();
-    while (levelIt != asks.end() && !incoming->isFilled()) {
+    while (!asks.empty() && !incoming->isFilled()) {
+        auto levelIt = asks.begin();
         Price askPrice = levelIt->first;
         
         // Match condition check
@@ -137,16 +137,14 @@ void MatchingEngine::processBuyOrder(Order* incoming) {
         }
 
         auto& ordersList = levelIt->second.orders;
-        auto orderIt = ordersList.begin();
 
-        while (orderIt != ordersList.end() && !incoming->isFilled()) {
-            Order* maker = *orderIt;
+        while (!ordersList.empty() && !incoming->isFilled()) {
+            Order* maker = ordersList.front();
             Quantity matchQty = std::min(incoming->getRemainingQuantity(), maker->getRemainingQuantity());
             Price execPrice = askPrice;
 
             incoming->filledQuantity += matchQty;
             maker->filledQuantity += matchQty;
-
             levelIt->second.totalVolume -= matchQty;
 
             // Emit trade record
@@ -160,24 +158,20 @@ void MatchingEngine::processBuyOrder(Order* incoming) {
                 Order* dummy = nullptr;
                 orderBook_.cancelOrder(maker->orderId, dummy);
                 memoryPool_.deallocate(maker);
-                
-                orderIt = ordersList.begin(); // list updated by cancelOrder
             } else {
                 maker->status = OrderStatus::PARTIALLY_FILLED;
                 emitReport(ReportType::PARTIALLY_FILLED, *maker, matchQty, execPrice);
-                ++orderIt;
+                break;
             }
         }
-
-        levelIt = asks.begin(); // Refresh level iterator
     }
 }
 
 void MatchingEngine::processSellOrder(Order* incoming) {
     auto& bids = orderBook_.getBids();
 
-    auto levelIt = bids.begin();
-    while (levelIt != bids.end() && !incoming->isFilled()) {
+    while (!bids.empty() && !incoming->isFilled()) {
+        auto levelIt = bids.begin();
         Price bidPrice = levelIt->first;
 
         // Match condition check
@@ -186,16 +180,14 @@ void MatchingEngine::processSellOrder(Order* incoming) {
         }
 
         auto& ordersList = levelIt->second.orders;
-        auto orderIt = ordersList.begin();
 
-        while (orderIt != ordersList.end() && !incoming->isFilled()) {
-            Order* maker = *orderIt;
+        while (!ordersList.empty() && !incoming->isFilled()) {
+            Order* maker = ordersList.front();
             Quantity matchQty = std::min(incoming->getRemainingQuantity(), maker->getRemainingQuantity());
             Price execPrice = bidPrice;
 
             incoming->filledQuantity += matchQty;
             maker->filledQuantity += matchQty;
-
             levelIt->second.totalVolume -= matchQty;
 
             // Emit trade record
@@ -209,16 +201,12 @@ void MatchingEngine::processSellOrder(Order* incoming) {
                 Order* dummy = nullptr;
                 orderBook_.cancelOrder(maker->orderId, dummy);
                 memoryPool_.deallocate(maker);
-
-                orderIt = ordersList.begin(); // list updated by cancelOrder
             } else {
                 maker->status = OrderStatus::PARTIALLY_FILLED;
                 emitReport(ReportType::PARTIALLY_FILLED, *maker, matchQty, execPrice);
-                ++orderIt;
+                break;
             }
         }
-
-        levelIt = bids.begin(); // Refresh level iterator
     }
 }
 

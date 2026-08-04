@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(MSVC)
     add_compile_options(/O2 /W4 /permissive-)
 else()
-    add_compile_options(-O3 -march=native -Wall -Wextra -pedantic)
+    add_compile_options(-O3 -Wall -Wextra -pedantic)
 endif()
 
 # Include Directories
