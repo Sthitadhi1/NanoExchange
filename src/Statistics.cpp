@@ -23,7 +23,11 @@ void StatisticsEngine::reset() {
 
 void StatisticsEngine::startBenchmark() {
     std::lock_guard<std::mutex> lock(statsMutex_);
-    reset();
+    latenciesNs_.clear();
+    totalOrdersProcessed_ = 0;
+    totalTradesExecuted_ = 0;
+    totalVolumeTraded_ = 0;
+    totalValueTraded_ = 0.0;
     startTime_ = std::chrono::high_resolution_clock::now();
     isRunning_ = true;
 }
